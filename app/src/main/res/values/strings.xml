@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Blatt</string>
+    <string name="add_word">Add word</string>
+    <style name="Blatt" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0B0C0E</item>
+        <item name="android:colorAccent">#C8F031</item>
+    </style>
+</resources>

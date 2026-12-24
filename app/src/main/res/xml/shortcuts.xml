@@ -1,0 +1,5 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="capture" android:shortcutShortLabel="@string/add_word" android:icon="@drawable/leaf">
+        <intent android:action="io.github.alexanderop.blatt.ADD" android:targetPackage="io.github.alexanderop.blatt" android:targetClass="io.github.alexanderop.blatt.MainActivity"/>
+    </shortcut>
+</shortcuts>
