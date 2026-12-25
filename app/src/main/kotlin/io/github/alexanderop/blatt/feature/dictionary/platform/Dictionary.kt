@@ -86,7 +86,14 @@ fun lookup(
     val combined = extra + senses
     // FreeDictionaryAPI sometimes omits all translations even when the original English Wiktionary entry has them.
     if (combined.any { it.german.isNotBlank() }) return source to combined
-    val translated = parseWikiTranslations(fetchWikiPage(source), combined)
+    val translated = try {
+        parseWikiTranslations(fetchWikiPage(source), combined)
+    } catch (error: Exception) {
+        // A secondary provider outage must not throw away definitions we already have. If neither source
+        // answered, preserve the exception so the background job retries instead of saving a false miss.
+        if (combined.isEmpty()) throw error
+        return source to combined
+    }
     return source to (translated + combined.filterNot { old ->
         translated.any { it.definition == old.definition && it.part == old.part }
     }).distinct().take(60)

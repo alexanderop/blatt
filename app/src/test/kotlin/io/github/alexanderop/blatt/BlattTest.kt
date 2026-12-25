@@ -94,6 +94,23 @@ class BlattTest {
         assertEquals(known, lookup("wary", { known }, { error("fallback requested unnecessarily") }).second)
     }
 
+    @Test fun failedOptionalTranslationProviderKeepsEnglishForManualEntryOrRetry() {
+        val english = listOf(Sense("", "Harmless; producing no ill effect.", part = "adjective"))
+        val result = lookup("innocuous", { english }, { throw java.io.IOException("Wiktionary timeout") })
+        assertEquals("innocuous" to english, result)
+        val initial = Model(Library(listOf(Word("1", "innocuous", pending = true))))
+        val word = initial.applyMsg(Msg.Result("1", result.first, result.second)).library.words.single()
+        assertEquals(english.single().definition, word.answer.definition)
+        assertFalse(word.ready)
+        assertFalse(word.pending) // Editor can retry or accept a manually entered translation.
+    }
+
+    @Test fun failedFallbackWithoutAnyDefinitionRemainsRetryable() {
+        assertThrows(java.io.IOException::class.java) {
+            lookup("unknown", { emptyList() }, { throw java.io.IOException("Wiktionary timeout") })
+        }
+    }
+
     @Test fun unknownGlossDoesNotBorrowAnUnrelatedDefinition() {
         val primary = listOf(Sense("", "a financial institution", part = "noun"))
         val wiki = """==English==

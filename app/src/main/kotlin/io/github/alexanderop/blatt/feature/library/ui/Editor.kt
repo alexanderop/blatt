@@ -106,6 +106,9 @@ fun Editor(lib: Library, old: Word?, shared: String, send: (Msg) -> Unit,
                 if (old.source.isNotBlank() && !old.source.equals(old.term, true)) Hint("Dictionary form · ${old.source}")
                 val phonetics = old.suggestions.firstOrNull { it.ipa.isNotBlank() }?.ipa
                 if (phonetics != null) Hint(phonetics)
+                if (!old.pending && old.suggestions.none { it.german.isNotBlank() }) {
+                    Hint("German translation unavailable. Look up again or enter it yourself.")
+                }
                 Text("Choose a meaning", style = MaterialTheme.typography.titleMedium)
                 val options = old.suggestions
                 options.take(if (expanded) options.size else 3).forEachIndexed { index, s ->
