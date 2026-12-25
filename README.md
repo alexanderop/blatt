@@ -9,7 +9,7 @@ Save English words while reading. Review them in German and English on Android 8
 - Long-press the launcher icon and choose **Add word**, or use the plus button in the app.
 - In a compatible reader, select a word and choose **Blatt** or share plain text to Blatt. Check the word and save it. A long selection goes into the sentence field.
 - Optionally add the original sentence and book. If you already know the meaning, use **Enter my own meaning** to skip online lookup.
-- Open **Words** to search, pick a meaning, correct a translation or retry a lookup. Capture works offline. Android schedules pending lookups when connectivity returns. Some entries lack German translations.
+- Open **Words** to search, pick a meaning, correct a translation or retry a lookup. Capture works offline. Android schedules pending lookups when connectivity returns. If the dictionary API omits German translations, Blatt checks the original English Wiktionary translation tables. If neither source has a usable translation, enter one manually.
 
 ## Daily practice
 
@@ -17,9 +17,9 @@ Choose **Mixed directions**, **German → English** or **English → German**. S
 
 ## Data and credits
 
-The library and schedule are stored in app-private storage. There is no account, cloud sync or export. Uninstalling or clearing app data removes your collection. Online lookup sends the English term and, where applicable, its dictionary form to [FreeDictionaryAPI.com](https://freedictionaryapi.com/). Book and sentence fields stay local. The provider can see the request and IP address.
+The library and schedule are stored in app-private storage. There is no account, cloud sync or export. Uninstalling or clearing app data removes your collection. Online lookup sends the English term and, where applicable, its dictionary form to [FreeDictionaryAPI.com](https://freedictionaryapi.com/) and, when German translations are missing, to the [Wiktionary API](https://en.wiktionary.org/w/api.php). Book and sentence fields stay local. The providers can see the request and IP address.
 
-Dictionary entries come from [Wiktionary contributors](https://en.wiktionary.org/) via [FreeDictionaryAPI.com](https://freedictionaryapi.com/) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app links to entries in word details, filters German translations, shortens and groups senses, and adds a few original glosses. Adapted dictionary content is available under the same license.
+Dictionary entries come from [Wiktionary contributors](https://en.wiktionary.org/) via [FreeDictionaryAPI.com](https://freedictionaryapi.com/) and direct Wiktionary translation tables under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app links to entries in word details, filters German translations, shortens and groups senses, and adds a few original glosses. Adapted dictionary content is available under the same license.
 
 ## Development
 
