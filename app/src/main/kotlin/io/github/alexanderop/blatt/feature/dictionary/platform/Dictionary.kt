@@ -41,21 +41,55 @@ private fun fetch(term: String): List<Sense> {
     }
 }
 
-fun lookup(term: String): Pair<String, List<Sense>> {
+private fun wiktionaryPage(term: String): String {
+    val query = URLEncoder.encode(term, "UTF-8")
+    val connection = URL("https://en.wiktionary.org/w/api.php?action=parse&page=$query&prop=wikitext&format=json&formatversion=2&redirects=1")
+        .openConnection() as javax.net.ssl.HttpsURLConnection
+    try {
+        connection.connectTimeout = 8000
+        connection.readTimeout = 12000
+        connection.instanceFollowRedirects = false
+        connection.setRequestProperty("User-Agent", "Blatt/1.0 (https://github.com/alexanderop/blatt)")
+        if (connection.responseCode == 404) return ""
+        check(connection.responseCode == 200)
+        val response = connection.inputStream.bufferedReader().use { Json.parseToJsonElement(it.readText()).jsonObject }
+        if ((response["error"] as? JsonObject)?.text("code") in setOf("missingtitle", "invalidtitle")) return ""
+        check(!response.containsKey("error"))
+        return (response["parse"] as? JsonObject)?.text("wikitext").orEmpty()
+    } finally {
+        connection.disconnect()
+    }
+}
+
+fun lookup(
+    term: String,
+    fetchEntries: (String) -> List<Sense> = ::fetch,
+    fetchWikiPage: (String) -> String = ::wiktionaryPage,
+): Pair<String, List<Sense>> {
     val key = term.lowercase().trim()
-    val senses = fetch(key)
+    var source = key
+    var senses = fetchEntries(key)
     val base = senses.singleOrNull()?.definition?.let {
         Regex("""(?:past participle|simple past|plural|present participle|singular simple present indicative) of ([a-zA-Z'-]+)\.?$""")
             .find(it)?.groupValues?.get(1)
     }
     if (base != null && base != key && senses.none { it.german.isNotBlank() }) {
-        val expanded = fetch(base)
-        if (expanded.isNotEmpty()) return base to expanded
+        val expanded = fetchEntries(base)
+        if (expanded.isNotEmpty()) {
+            source = base
+            senses = expanded
+        }
     }
-    val extra = supplements[key].orEmpty().filter { local ->
+    val extra = supplements[source].orEmpty().filter { local ->
         senses.none { it.german.equals(local.german, ignoreCase = true) }
     }
-    return key to (extra + senses)
+    val combined = extra + senses
+    // FreeDictionaryAPI sometimes omits all translations even when the original English Wiktionary entry has them.
+    if (combined.any { it.german.isNotBlank() }) return source to combined
+    val translated = parseWikiTranslations(fetchWikiPage(source), combined)
+    return source to (translated + combined.filterNot { old ->
+        translated.any { it.definition == old.definition && it.part == old.part }
+    }).distinct().take(60)
 }
 
 // Original glosses for common gaps in Wiktionary's German translations.

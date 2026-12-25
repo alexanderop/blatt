@@ -93,7 +93,7 @@ fun Editor(lib: Library, old: Word?, shared: String, send: (Msg) -> Unit,
         }
         if (old == null && !manual) {
             Primary("Save word", valid && duplicate == null) { save(true) }
-            Hint("Only the English term goes to FreeDictionaryAPI.com. Offline lookups wait for a connection.")
+            Hint("Only the English term goes to FreeDictionaryAPI.com and, if needed, Wiktionary. Offline lookups wait for a connection.")
         }
         Field(sentence, "Sentence (optional)", false) { sentence = it.take(2000) }
         Field(book, "Book (optional)") { book = it.take(200) }

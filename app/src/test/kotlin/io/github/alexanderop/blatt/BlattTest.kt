@@ -58,6 +58,54 @@ class BlattTest {
         assertEquals(listOf(Sense("Bank", "money"), Sense("", "river")), senses)
     }
 
+    @Test fun missingTranslationsUseTheLiveWiktionaryTables() {
+        val primary = listOf(Sense("", "Harmless; producing no ill effect.", part = "adjective", ipa = "/ɪˈnɒkjuəs/"),
+            Sense("", "Inoffensive; unprovocative; unexceptionable.", part = "adjective"))
+        val wiki = """==English==
+            ===Adjective===
+            ====Translations====
+            {{trans-top-also|harmless|harmless}}
+            * French: {{t+|fr|inoffensif}}
+            * German: {{t+|de|harmlos}}
+            {{trans-bottom}}
+            {{trans-top-also|inoffensive|inoffensive|innocent}}
+            * German: {{t|de|unverfänglich}}, {{t+|de|konform}}, {{t+|de|gewöhnlich}}
+            {{trans-bottom}}
+            ==French==
+            ===Noun===
+            ====Translations====
+            {{trans-top|wrong language}}
+            * German: {{t|de|falsch}}
+            {{trans-bottom}}""".trimIndent().lines().joinToString("\n") { it.trim() }
+        val (source, choices) = lookup("innocuous", { primary }, { wiki })
+        assertEquals("innocuous", source)
+        assertEquals(listOf("harmlos", "unverfänglich, konform, gewöhnlich"), choices.map { it.german })
+        assertEquals(primary[0].definition, choices[0].definition)
+        assertEquals(primary[1].definition, choices[1].definition)
+        assertEquals(primary[0].ipa, choices[0].ipa)
+        val m = Model(Library(listOf(Word("1", "innocuous", pending = true))))
+        val word = m.applyMsg(Msg.Result("1", source, choices)).library.words.single()
+        assertEquals(choices, word.suggestions)
+        assertFalse(word.ready) // Multiple meanings are visible, not silently chosen.
+    }
+
+    @Test fun translatedEntriesDoNotRequestAnotherProvider() {
+        val known = listOf(Sense("vorsichtig", "Careful"))
+        assertEquals(known, lookup("wary", { known }, { error("fallback requested unnecessarily") }).second)
+    }
+
+    @Test fun unknownGlossDoesNotBorrowAnUnrelatedDefinition() {
+        val primary = listOf(Sense("", "a financial institution", part = "noun"))
+        val wiki = """==English==
+            ===Noun===
+            ====Translations====
+            {{trans-top|river edge}}
+            * German: {{t|de|Ufer|n}}
+            {{trans-bottom}}""".lines().joinToString("\n") { it.trim() }
+        val choices = parseWikiTranslations(wiki, primary)
+        assertEquals(listOf(Sense("Ufer", "river edge", part = "noun")), choices)
+    }
+
     @Test fun architecture() {
         val root = java.io.File("src/main/kotlin/io/github/alexanderop/blatt")
         assertTrue(root.exists())
